@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- Release zips and GitHub downloads now carry `lang/pt_br`, with every other language in the
+  repository: many sites install straight from GitHub. The package for the Moodle plugins
+  directory stays English-only and is built apart.
+
 ## [v4.5-r3] - 2026-10-23
 
 Moodle 4.5 branch (`MOODLE_405_STABLE`): version `2024100702`, release `v4.5-r3`. The plugins
