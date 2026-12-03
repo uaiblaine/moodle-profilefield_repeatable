@@ -13,7 +13,7 @@ description: |
   source gives one row per set.
 
   **Requirements**: Moodle 4.5 (this branch; other Moodle versions have their own branches),
-  PHP 8.3 or later. PostgreSQL 17+ or MySQL 8.4+ / MariaDB 11.4+ for the Report Builder source.
+  PHP 8.1 or later. PostgreSQL 13+ or MySQL 8.0+ / MariaDB 10.6.7+ for the Report Builder source.
 
   **Dependencies**: `local_repeatable` (required: the repeatable-sets engine); `local_dictionaries`
   and `customfield_pattern` (optional).
