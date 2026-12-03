@@ -146,7 +146,7 @@ class profilefield_repeatable_camp_seeder {
             'username' => $username,
             'firstname' => $first,
             'lastname' => $last,
-            'email' => $username . '@example.com',
+            'email' => strtolower($first . '.' . $last) . '@example.com',
         ]);
         $keys = array_map('local_repeatable_demo_key', array_keys($sets[0]));
         $payload = [];
