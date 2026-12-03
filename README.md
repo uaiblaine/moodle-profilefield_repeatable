@@ -334,10 +334,10 @@ Report Builder alike.
 Translations
 ------------
 
-The package ships English only. Translations are contributed through AMOS, the Moodle
-translation portal (https://lang.moodle.org), and reach sites as language packs; the Brazilian
-Portuguese strings kept in this repository are its source for that and are left out of the
-release zip.
+The Brazilian Portuguese strings are kept in this repository and ship in its downloads and
+release zips. The package in the Moodle plugins directory carries English only; translations
+are contributed through AMOS, the Moodle translation portal (https://lang.moodle.org), and
+reach sites that install from there as language packs.
 
 
 License
