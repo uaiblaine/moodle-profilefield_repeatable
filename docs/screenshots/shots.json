@@ -1,0 +1,61 @@
+[
+  {
+    "name": "profile-page",
+    "user": "admin",
+    "theme": "boost",
+    "url": "/user/profile.php?id=1827908",
+    "caption": "A user's profile page: the repeatable field shows each qualification as a collapsible set with its subline",
+    "camp": true,
+    "viewport": "1440x1010"
+  },
+  {
+    "name": "edit-profile",
+    "user": "admin",
+    "theme": "boost",
+    "url": "/user/edit.php?id=1827908",
+    "caption": "The edit profile form: one row of inputs for each set, with Add new set and a remove action",
+    "camp": true,
+    "actions": [
+      {
+        "click": ".collapseexpand"
+      },
+      {
+        "wait": 600
+      }
+    ],
+    "viewport": "1440x1440",
+    "clip": "#id_category_3 .fcontainer",
+    "pad": 0
+  },
+  {
+    "name": "field-configuration",
+    "user": "admin",
+    "theme": "boost",
+    "url": "/user/profile/index.php",
+    "caption": "The field's definition form: the column editor sets each column's name, input type and role in the set",
+    "camp": true,
+    "actions": [
+      {
+        "click": "[data-action=\"editfield\"][data-id=\"5\"]"
+      },
+      {
+        "wait-for": ".modal.show form"
+      },
+      {
+        "wait": 1500
+      },
+      {
+        "click": ".modal.show .ftoggler a"
+      },
+      {
+        "wait": 800
+      },
+      {
+        "click": ".modal.show .modal-title"
+      }
+    ],
+    "viewport": "1440x1100",
+    "clip": ".modal.show .modal-content",
+    "pad": 0
+  }
+]
