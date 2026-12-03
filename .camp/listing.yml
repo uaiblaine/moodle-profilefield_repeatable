@@ -1,0 +1,41 @@
+name: Repeatable set profile field
+summary: A user profile field type that stores repeatable sets of values, such as degrees or certifications, reportable in Report Builder.
+description: |
+  A user profile field type, "Repeatable set", whose value is a list of sets rather than one text
+  value. An administrator defines the columns in a column editor (a column's name, how users fill
+  it, and its role in the set); each user then adds as many sets as needed, for example a degree,
+  an institution and a year for every qualification. On profile pages the sets show as a
+  collapsible accordion.
+
+  Dictionary columns (reference resolution through the optional `local_dictionaries` plugin) and
+  pattern columns (masks and validation through the optional `customfield_pattern` plugin) are
+  available when those plugins are installed. A "Repeatable profile field sets" Report Builder
+  source gives one row per set.
+
+  **Requirements**: Moodle 5.3 (this branch; other Moodle versions have their own branches),
+  PHP 8.3 or later. PostgreSQL 17+ or MySQL 8.4+ / MariaDB 11.4+ for the Report Builder source.
+
+  **Dependencies**: `local_repeatable` (required: the repeatable-sets engine); `local_dictionaries`
+  and `customfield_pattern` (optional).
+
+  **Data kept**: the value is stored in core's `user_info_data`, one row per user and field, and
+  copied to `profilefield_repeatable_data` (one row per set: field, user, set number, the values as
+  JSON text and the times) for Report Builder. Both are removed with the user or the field, by a
+  privacy deletion, and with the plugin. The Privacy API exports and deletes every stored value.
+
+  **Capabilities and settings**: no capabilities and no site settings; core's profile rules apply.
+  Each field is configured in its own definition form. The plugin sends nothing to an external
+  service.
+labels:
+  - fully-free
+links:
+  docs: https://github.com/uaiblaine/moodle-profilefield_repeatable#readme
+  issues: https://github.com/uaiblaine/moodle-profilefield_repeatable/issues
+  changelog: https://github.com/uaiblaine/moodle-profilefield_repeatable/blob/MOODLE_503_STABLE/CHANGELOG.md
+screenshots:
+  - path: docs/screenshots/camp/01-profile-page.png
+    caption: "A user's profile page: the repeatable field shows each qualification as a collapsible set with its subline"
+  - path: docs/screenshots/camp/02-edit-profile.png
+    caption: "The edit profile form: one row of inputs for each set, with Add new set and a remove action"
+  - path: docs/screenshots/camp/03-field-configuration.png
+    caption: "The field's definition form: the column editor sets each column's name, input type and role in the set"
