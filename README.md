@@ -9,10 +9,10 @@ A Moodle user profile field plugin that stores repeatable field data as sets of 
 Requirements
 ------------
 
-- Moodle 5.2 (branch `MOODLE_502_STABLE`; releases `v5.2-rN`), PHP 8.3 or later. Other Moodle
+- Moodle 5.3 (branch `MOODLE_503_STABLE`; releases `v5.3-rN`), PHP 8.3 or later. Other Moodle
   versions have their own branches.
 - Required: [moodle-local_repeatable](https://github.com/uaiblaine/moodle-local_repeatable)
-  (`local_repeatable` `v5.2-r1`, version 2026042004 or later), the repeatable-sets engine: the column schema,
+  (`local_repeatable` `v5.3-r1`, version 2026100500 or later), the repeatable-sets engine: the column schema,
   payload reading, validation, the edit widget, the column editor, the display renderer (templates,
   stylesheet and JavaScript), the projection writer, the Report Builder entity and SQL, and the
   companion bridges live there, and this plugin adapts them to user profile fields. Install it at `local/repeatable` before (or with)
@@ -24,8 +24,8 @@ Requirements
 
 Database baseline follows Moodle requirements:
 
-- PostgreSQL 16+
-- MySQL 8.4+ / MariaDB 10.11+; supported fallback mode
+- PostgreSQL 17+
+- MySQL 8.4+ / MariaDB 11.4+; supported fallback mode
 
 Recommended for best performance: PostgreSQL.
 
