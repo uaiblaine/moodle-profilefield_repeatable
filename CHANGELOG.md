@@ -10,11 +10,11 @@ All notable changes to this project will be documented in this file.
   repository: many sites install straight from GitHub. The package for the Moodle plugins
   directory stays English-only and is built apart.
 
-## [v5.2-r3] - 2026-10-23
+## [v5.3-r3] - 2026-10-23
 
-Moodle 5.2 branch (`MOODLE_502_STABLE` = `main`): version `2026042006`, release `v5.2-r3`. The plugins
+Moodle 5.3 branch (`MOODLE_503_STABLE`): version `2026100502`, release `v5.3-r3`. The plugins
 directory's submission guidelines applied to the package; no code path of the field changes. The same
-changes ship as `v4.5-r3`, `v5.1-r3` and `v5.3-r3`.
+changes ship as `v4.5-r3`, `v5.1-r3` and `v5.2-r3`.
 
 ### Fixed
 - The release package now carries a licence file: `LICENSE` (the GPL v3 text, a copy of `COPYING.txt`),
@@ -40,15 +40,15 @@ changes ship as `v4.5-r3`, `v5.1-r3` and `v5.3-r3`.
 - `lang/pt_br` leaves the release package (`export-ignore`): the package ships English only, and the
   Brazilian Portuguese translation reaches sites through AMOS. It stays in the repository.
 
-## [v5.2-r2] - 2026-10-14
+## [v5.3-r2] - 2026-10-14
 
-Moodle 5.2 branch (`MOODLE_502_STABLE` = `main`): version `2026042005`, release `v5.2-r2`,
-`MATURITY_STABLE`, `$plugin->supported = [502, 502]`, requires `local_repeatable` `2026042004`
-(`v5.2-r1`). The same changes ship as `v4.5-r2` (`MOODLE_405_STABLE`), `v5.1-r2`
-(`MOODLE_501_STABLE`) and `v5.3-r2` (`MOODLE_503_STABLE`), each requiring the engine's release
-for its own Moodle version. The field becomes the profile-field adapter of the repeatable-sets
-engine `local_repeatable`. The versions `20260420XX` named below are `main`'s development
-versions.
+Moodle 5.3 branch (`MOODLE_503_STABLE`): version `2026100501`, release `v5.3-r2`, `MATURITY_STABLE`,
+`$plugin->supported = [503, 503]`, requires `local_repeatable` `2026100500` (`v5.3-r1`). The same
+changes ship as `v4.5-r2` (`MOODLE_405_STABLE`), `v5.1-r2` (`MOODLE_501_STABLE`) and `v5.2-r2`
+(`MOODLE_502_STABLE`, also `main`), each requiring the engine's release for its own Moodle version.
+The field becomes the profile-field adapter of the repeatable-sets engine `local_repeatable`. This
+branch takes `main`'s development in one version step: the versions `20260420XX` named below are
+`main`'s development versions, and the upgrade step is `2026100501` here.
 
 ### Security
 - `edit_save_data()` now runs the checks of `edit_validate_field()` (raw caps, required columns, code
@@ -63,7 +63,7 @@ versions.
 
 ### Upgrade notes
 - The field now requires `local_repeatable` (the repeatable-sets engine, `uaiblaine/moodle-local_repeatable`),
-  its release for the same Moodle version (`v5.2-r1`, version 2026042004 or later, on this branch):
+  its release for the same Moodle version (`v5.3-r1`, version 2026100500 or later, on this branch):
   place `local/repeatable` before upgrading.
   Core checks the dependency against the version on disk, then upgrades the field before it installs
   the engine, because local plugins come last; that is safe, because the field's upgrade steps read
@@ -90,7 +90,7 @@ versions.
   `local_repeatable/dictionary_transport`, `local_repeatable/columneditor` and
   `local_repeatable/displayaccordion`; the `profilefield_repeatable/*` modules no longer exist. Nothing
   stores a module name, and the upgrade's cache purge drops the old ones.
-- The upgrade runs one step (2026042001 on this branch, see "Changed"): on PostgreSQL it removes the
+- The upgrade runs one step (2026100501 on this branch, see "Changed"): on PostgreSQL it removes the
   r1 index layer and turns the projection's `data` column back into text, and on every database it
   deletes the queued `reconcile_indexes` ad hoc tasks. Stored values and saved reports are unchanged.
 - Going back to r1 is a version downgrade, which Moodle refuses: the way back is restoring a backup
@@ -112,7 +112,7 @@ versions.
   fields' indexed list (`param2`) is ignored.
 
 ### Changed
-- Upgrade step 2026042001 (`db/upgradelib.php`, `profilefield_repeatable_drop_index_layer()`): on
+- Upgrade step 2026100501 (`db/upgradelib.php`, `profilefield_repeatable_drop_index_layer()`): on
   PostgreSQL it drops the indexes of the projection table whose names have the layer's exact shapes
   (`pfrd_f<fieldid>_<16 hex>`, `pfrd_<8 hex>_gin_ix`; never a bare prefix) and turns the `data` column
   back into `text`, as `install.xml` declares it; on every database it deletes the queued
@@ -168,10 +168,10 @@ versions.
   mutation gates the engine now holds (ES1-ES5, X1, D1, K1, B10, B11, B18, PT5, PT6, PT12, PT13, J1-J3,
   J6-J9, E1-E6, R1).
 
-## [v5.2-r1] - 2026-10-13
+## [v5.3-r1] - 2026-10-13
 
-Moodle 5.2 branch (`MOODLE_502_STABLE`): version `2026042000`, release `v5.2-r1`,
-`MATURITY_STABLE`, `$plugin->supported = [502, 502]`, CI against core `MOODLE_502_STABLE`.
+Moodle 5.3 branch (`MOODLE_503_STABLE`): version `2026100500`, release `v5.3-r1`,
+`MATURITY_STABLE`, `$plugin->supported = [503, 503]`, CI against core `MOODLE_503_STABLE`.
 
 First release on the one-branch-per-Moodle-version layout: `MOODLE_405_STABLE` (`v4.5-r1`),
 `MOODLE_501_STABLE` (`v5.1-r1`), `MOODLE_502_STABLE` (`v5.2-r1`, also `main`) and

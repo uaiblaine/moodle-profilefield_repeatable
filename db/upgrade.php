@@ -38,10 +38,10 @@ require_once(__DIR__ . '/upgradelib.php');
 function xmldb_profilefield_repeatable_upgrade(int $oldversion): bool {
     global $DB;
 
-    if ($oldversion < 2026042001) {
+    if ($oldversion < 2026100501) {
         // The PostgreSQL expression and GIN indexes served no Report Builder filter: remove them.
         profilefield_repeatable_drop_index_layer($DB);
-        upgrade_plugin_savepoint(true, 2026042001, 'profilefield', 'repeatable');
+        upgrade_plugin_savepoint(true, 2026100501, 'profilefield', 'repeatable');
     }
 
     return true;
