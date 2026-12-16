@@ -145,6 +145,58 @@ final class repeatable_sets_test extends core_reportbuilder_testcase {
     }
 
     /**
+     * Entity titles carry a field name as plain text.
+     *
+     * @dataProvider entity_title_provider
+     * @param string $name The field name as stored.
+     * @param string $expected The entity title text produced.
+     * @param bool $striptags The site's formatstringstriptags setting.
+     */
+    public function test_entity_title_carries_the_name_as_plain_text(string $name, string $expected, bool $striptags): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('formatstringstriptags', (int)$striptags);
+        \core\di::reset_container();
+
+        $fielddef = $this->create_repeatable_field(['name' => $name]);
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_reportbuilder');
+        $report = $generator->create_report(['name' => 'Sets', 'source' => repeatable_sets::class, 'default' => 0]);
+        manager::reset_caches();
+        $instance = manager::get_report_from_persistent($report);
+
+        $this->assertSame(
+            get_string('entityrepeatablesetnamed', 'profilefield_repeatable', $expected),
+            $instance->get_entity_title($this->entity_name($fielddef))->out()
+        );
+    }
+
+    /**
+     * Field names, the entity title text each becomes, and the formatstringstriptags setting it is read under.
+     *
+     * @return array
+     */
+    public static function entity_title_provider(): array {
+        $amp = "\u{FF06}";
+
+        return [
+            'ordinary name' => ['R&D > 5 [cm] {kg}', 'R&D > 5 [cm] {kg}', true],
+            'ordinary name with striptags off' => ['R&D > 5 [cm] {kg}', 'R&D > 5 [cm] {kg}', false],
+            'a double quote' => ['Size 5" wide', "Size 5\u{201D} wide", true],
+            'a less-than sign' => ['Under < 5', "Under \u{FF1C} 5", true],
+            'a tag' => ['<em>Kept</em> words', 'Kept words', false],
+            'a decimal reference' => ['Item &#49;', "Item {$amp}#49;", true],
+            'a hexadecimal reference' => ['Item &#x31;', "Item {$amp}#x31;", true],
+            'a named reference' => ['Caf&eacute;', "Caf{$amp}eacute;", true],
+            'a reference without its semicolon' => ['Rock &amp roll', "Rock {$amp}amp roll", true],
+            'doubled brackets' => ['[[draft]] name', "\u{FF3B}[draft]] name", true],
+            'doubled braces' => ['{{draft}} name', "\u{FF5B}{draft}} name", true],
+            'brackets joined by a tag' => ['[<b></b>[draft]', "\u{FF3B}[draft]", false],
+            'brackets joined by an ignorable character' => ["[\u{FFFE}[draft]", "\u{FF3B}[draft]", true],
+            'brackets joined by a control character' => ["[\u{0001}[draft]", "\u{FF3B}[draft]", true],
+        ];
+    }
+
+    /**
      * Each stored set becomes its own report row with its sub-item values.
      */
     public function test_row_per_set(): void {
