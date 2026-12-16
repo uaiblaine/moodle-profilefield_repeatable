@@ -85,8 +85,10 @@ class repeatable_sets extends datasource {
 
         $fields = $DB->get_records('user_info_field', ['datatype' => 'repeatable'], 'id ASC');
         foreach ($fields as $field) {
-            // Core renders entity titles itself, as it does a custom field's: plain spelling in.
-            $fieldname = \profilefield_repeatable\local\plaintext::format($field->name, \context_system::instance());
+            // Core renders entity titles itself, as it does a custom field's: plain text in.
+            $fieldname = self::as_report_title(
+                \profilefield_repeatable\local\plaintext::format($field->name, \context_system::instance())
+            );
 
             $entity = new repeatable_set($field);
             $entity->set_entity_name('repeatable_' . $field->shortname);
@@ -130,5 +132,26 @@ class repeatable_sets extends datasource {
      */
     public function get_default_conditions(): array {
         return [];
+    }
+
+    /**
+     * Reduce text to what reads the same wherever an entity title is shown.
+     *
+     * A title is plain text to its consumers, and there is no single escaped spelling that suits all of
+     * them, so the few sequences that markup or template syntax gives a meaning to are replaced by
+     * look-alikes. Ignorable characters go first, since removing them can join such a sequence; tags have
+     * already been removed by {@see \profilefield_repeatable\local\plaintext::format()}.
+     *
+     * @param string $text
+     * @return string
+     */
+    private static function as_report_title(string $text): string {
+        $text = preg_replace('/[\p{Cc}\x{FFFE}\x{FFFF}]/u', '', fix_utf8($text)) ?? '';
+        $text = str_replace(['"', '<'], ["\u{201D}", "\u{FF1C}"], $text);
+        return preg_replace(
+            ['/&(?=#|[A-Za-z][A-Za-z0-9]*;|lt|gt|quot|amp|LT|GT|QUOT|AMP)/', '/\[(?=\[)/', '/\{(?=\{)/'],
+            ["\u{FF06}", "\u{FF3B}", "\u{FF5B}"],
+            $text
+        ) ?? '';
     }
 }
