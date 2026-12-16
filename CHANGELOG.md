@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Fixed
+
+- A field's name in the title of its Report Builder entity is plain text on a site that has switched off "Remove HTML
+  tags from all activity names" (`formatstringstriptags`), where `format_string()` returns HTML even with escaping off
+  and "R&D" was drawn as "R&amp;D". It is formatted by the new `local\plaintext` helper, held by a test that scans the
+  plugin. Nothing changes with the setting on. No database changes (version `2026100503`).
+
 ### Changed
 
 - Release zips and GitHub downloads now carry `lang/pt_br`, with every other language in the

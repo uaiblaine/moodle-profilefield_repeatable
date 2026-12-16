@@ -124,6 +124,27 @@ final class repeatable_sets_test extends core_reportbuilder_testcase {
     }
 
     /**
+     * With formatstringstriptags off, the field's name in the entity title is still plain text.
+     */
+    public function test_entity_title_is_text_with_striptags_off(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('formatstringstriptags', 0);
+        \core\di::reset_container();
+
+        $fielddef = $this->create_repeatable_field(['name' => 'R&D <b>team</b>']);
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_reportbuilder');
+        $report = $generator->create_report(['name' => 'Sets', 'source' => repeatable_sets::class, 'default' => 0]);
+        manager::reset_caches();
+        $instance = manager::get_report_from_persistent($report);
+
+        $this->assertSame(
+            get_string('entityrepeatablesetnamed', 'profilefield_repeatable', 'R&D team'),
+            $instance->get_entity_title($this->entity_name($fielddef))->out()
+        );
+    }
+
+    /**
      * Each stored set becomes its own report row with its sub-item values.
      */
     public function test_row_per_set(): void {
