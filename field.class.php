@@ -71,7 +71,9 @@ class profile_field_repeatable extends profile_field_base {
             $this->inputname,
             '',
             '',
-            false
+            false,
+            // The id core would make, but without the suffix a dialogue adds: get_error_id() has to name the error region.
+            ['id' => 'id_' . $this->inputname]
         );
         $mform->setType($this->inputname, PARAM_RAW_TRIMMED);
     }
