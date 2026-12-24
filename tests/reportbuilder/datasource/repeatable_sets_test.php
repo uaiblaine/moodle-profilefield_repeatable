@@ -642,4 +642,44 @@ final class repeatable_sets_test extends core_reportbuilder_testcase {
 
         $this->assertSame(['52998224725', '&lt;b&gt;1&lt;/b&gt;'], $this->pattern_report_values());
     }
+
+    /**
+     * An any-code column names its codes only for a user who may read the dictionary, in the column and the filter options.
+     */
+    public function test_an_any_code_column_names_only_what_the_user_may_read(): void {
+        if (!\local_repeatable\local\bridge\dictionaries::lookup_available()) {
+            $this->markTestSkipped('local_dictionaries with api::lookup() is not installed.');
+        }
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        repeatable_set::reset_label_memo();
+        $this->seed_domain('secrets', ['X1' => 'Secretville']);
+        $fielddef = $this->create_repeatable_field([
+            'param1' => $this->getDataGenerator()->get_plugin_generator('profilefield_repeatable')->schema_json([
+                ['key' => 'place', 'label' => 'Place', 'mode' => 'dictionary_open', 'domain' => 'secrets'],
+            ]),
+            'visible' => PROFILE_VISIBLE_ALL,
+        ]);
+        $user = $this->getDataGenerator()->create_user();
+        $this->save_sets($fielddef, $user, '{"@@ID#1":{"place":"X1"}}');
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_reportbuilder');
+        $report = $generator->create_report(['name' => 'Sets', 'source' => repeatable_sets::class, 'default' => 0]);
+        $identifier = $this->entity_name($fielddef) . ':place_name';
+        $generator->create_column(['reportid' => $report->get('id'), 'uniqueidentifier' => $identifier]);
+        $shown = function () use ($report, $identifier): array {
+            \core_reportbuilder\manager::reset_caches();
+            $filter = \core_reportbuilder\manager::get_report_from_persistent($report)->get_filter($identifier);
+            $rows = array_map('array_values', $this->get_custom_report_content($report->get('id'), 0));
+            return [array_filter(array_column($rows, 0)), $filter->get_options()];
+        };
+
+        [$rows, $options] = $shown();
+        $this->assertContains('Secretville', $rows);
+        $this->assertSame(['X1' => 'Secretville'], $options);
+        $this->setUser($user);
+        [$rows, $options] = $shown();
+        $this->assertContains('X1', $rows);
+        $this->assertNotContains('Secretville', $rows);
+        $this->assertSame(['X1' => 'X1'], $options);
+    }
 }

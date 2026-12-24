@@ -1037,4 +1037,36 @@ final class field_class_test extends \advanced_testcase {
         $field->edit_load_user_data($loaded);
         $this->assertSame('{"@@ID#1":{"name":"Alice","role":""}}', $loaded->{$field->inputname});
     }
+
+    /**
+     * The field's name is marked as required exactly when core asks this user to fill the field.
+     */
+    public function test_the_name_is_marked_when_core_requires_the_field(): void {
+        global $CFG, $PAGE, $USER;
+        require_once($CFG->dirroot . '/user/profile/field/repeatable/tests/fixtures/edit_form.php');
+
+        $this->resetAfterTest();
+        $PAGE->set_url('/user/edit.php');
+        $user = $this->getDataGenerator()->create_user();
+        $marked = function (array $record, int $userid): bool {
+            static $count = 0;
+            $record += ['shortname' => 'field' . (++$count), 'name' => 'Languages'];
+            $generator = $this->getDataGenerator()->get_plugin_generator('profilefield_repeatable');
+            $fielddata = $generator->create_field(['Name'], $record);
+            $field = new \profile_field_repeatable((int)$fielddata->id, $userid);
+            $html = (new \profilefield_repeatable_test_edit_form(null, ['field' => $field]))->render();
+            $pattern = '~<label id="profilefield-repeatable-[^"]*-label"[^>]*>(.*?)</label>~s';
+            $this->assertSame(1, preg_match($pattern, $html, $label));
+            $this->assertStringStartsWith('Languages', trim($label[1]));
+            return str_contains($label[1], 'title="' . get_string('required') . '"');
+        };
+
+        $this->setUser($user);
+        $this->assertTrue($marked(['required' => 1], (int)$user->id), 'Their own required field');
+        $this->assertFalse($marked(['required' => 0], (int)$user->id), 'An optional field');
+        $this->assertFalse($marked(['required' => 1, 'locked' => 1], (int)$user->id), 'A field locked for them');
+        $this->setAdminUser();
+        $this->assertFalse($marked(['required' => 1], (int)$user->id), 'An administrator on another profile');
+        $this->assertTrue($marked(['required' => 1, 'locked' => 1], (int)$USER->id), 'A locked field the administrator may change');
+    }
 }

@@ -16,6 +16,7 @@
 
 namespace profilefield_repeatable\reportbuilder\local\entities;
 
+use local_repeatable\local\bridge\dictionaries;
 use local_repeatable\local\schema;
 use local_repeatable\reportbuilder\local\entities\sets;
 use profilefield_repeatable\local\field_schema;
@@ -75,5 +76,15 @@ class repeatable_set extends sets {
 
         $profilefield = profile_get_user_field('repeatable', (int)$this->field->id, \core\user::SUPPORT_USER, $this->field);
         return $profilefield->is_visible(\core\context\system::instance());
+    }
+
+    /**
+     * Whether the current user may read a dictionary, as the companion's search service decides.
+     *
+     * @param string $domain
+     * @return bool
+     */
+    protected function can_read_domain(string $domain): bool {
+        return dictionaries::can_read($domain);
     }
 }

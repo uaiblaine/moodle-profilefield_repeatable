@@ -12,7 +12,7 @@ Requirements
 - Moodle 5.3 (branch `MOODLE_503_STABLE`; releases `v5.3-rN`), PHP 8.3 or later. Other Moodle
   versions have their own branches.
 - Required: [moodle-local_repeatable](https://github.com/uaiblaine/moodle-local_repeatable)
-  (`local_repeatable` `v5.3-r1`, version 2026100500 or later), the repeatable-sets engine: the column schema,
+  (`local_repeatable` version 2026100506 or later), the repeatable-sets engine: the column schema,
   payload reading, validation, the edit widget, the column editor, the display renderer (templates,
   stylesheet and JavaScript), the projection writer, the Report Builder entity and SQL, and the
   companion bridges live there, and this plugin adapts them to user profile fields. Install it at `local/repeatable` before (or with)
@@ -175,7 +175,8 @@ the dictionary's visibility: a dictionary restricted to `local/dictionaries:view
 only by users holding that capability (system context). For everyone else the column is a text box,
 and nothing about the dictionary reaches them: a "codes only" column keeps the codes an
 administrator already set for the user (shown with their names) and refuses any other code with one
-message, whether the code exists or not; an "any code" column takes the code as text. The same holds
+message, whether the code exists or not; an "any code" column takes the code as text, and the profile and the
+reports show it by its name only to people who may read the dictionary. The same holds
 for a dependent column whose parent column's dictionary is restricted. Give the capability, or open
 the dictionary to logged-in users, when users fill such a column themselves.
 

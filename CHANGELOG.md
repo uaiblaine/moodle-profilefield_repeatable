@@ -4,8 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Security
+
+- A dictionary column that accepts any code no longer names a code to a viewer who may not read the dictionary, on the
+  profile, on the edit form and in reports: a user could save guessed codes of a restricted dictionary and read their
+  names. The viewer sees the code; a codes-only column names its codes to everybody, as before. Requires
+  `local_repeatable` 2026100506. No database changes (version `2026100505`).
+
 ### Fixed
 
+- A locked field shows its pattern values with their mask on the edit form, as everywhere else: a column that stores
+  values raw showed them raw there. Values not yet re-keyed from version 1 no longer look empty in it.
+- The field's name is marked as required where core asks the user to fill the field; core's own mark stands on a row
+  without a name.
+- Dictionary names with multilang tags are shown in the viewer's language on the profile and in reports.
 - Entity titles in Report Builder carry a field name as plain text: HTML tags are left out, and the few characters
   that markup or template syntax gives a meaning to are shown as look-alikes (a straight double quote as a
   typographic one, for example). Stored field names are unchanged. No database changes (version `2026100504`).

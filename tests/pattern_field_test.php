@@ -399,4 +399,35 @@ final class pattern_field_test extends \advanced_testcase {
             json_decode($element->getValue(), true)['columns'][1]['pattern']
         );
     }
+
+    /**
+     * A locked field shows its values as every other place does: masked, and read under the column keys.
+     */
+    public function test_a_locked_field_shows_masked_values(): void {
+        global $DB;
+
+        $this->require_plugin();
+        $this->resetAfterTest();
+        $record = $this->create_field_record();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $form = function () use ($record, $user): string {
+            $html = $this->render_form(new \profile_field_repeatable((int)$record->id, (int)$user->id));
+            $this->assertSame(1, preg_match('~<input[^>]*name="profile_field_repeatable_test"[^>]*>~', $html, $input));
+            $this->assertSame(1, preg_match('~ value="([^"]*)"~', $input[0], $value));
+            return json_decode(html_entity_decode($value[1]), true)['@@ID#1']['cpf'];
+        };
+        $DB->insert_record('user_info_data', [
+            'userid' => $user->id,
+            'fieldid' => $record->id,
+            'data' => $this->payload([['name' => 'A', 'cpf' => self::CPF_RAW]]),
+            'dataformat' => 0,
+        ]);
+
+        $DB->set_field('user_info_field', 'locked', 1, ['id' => $record->id]);
+        $this->assertSame(self::CPF, $form());
+
+        // The stored value is untouched, and so is what core gives a user who may change the field: the value loaded for editing.
+        $this->assertSame(self::CPF_RAW, $this->stored($record, (int)$user->id)['@@ID#1']['cpf']);
+    }
 }
