@@ -879,6 +879,35 @@ final class field_class_test extends \advanced_testcase {
     }
 
     /**
+     * A required field is asked for by the server alone: the browser looks at the hidden input before the table has written
+     * its sets into it, and stopped a form that was filled in.
+     */
+    public function test_a_required_field_is_not_checked_in_the_browser(): void {
+        global $USER;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $rules = function (string $datatype) use ($USER): array {
+            $record = $this->getDataGenerator()->create_custom_profile_field([
+                'datatype' => $datatype,
+                'name' => $datatype,
+                'shortname' => $datatype,
+                'required' => 1,
+                'param1' => $datatype === 'repeatable' ? $this->schema(['name', 'role']) : 30,
+                'param2' => $datatype === 'repeatable' ? null : 2048,
+            ]);
+            $field = profile_get_user_field($datatype, (int)$record->id, (int)$USER->id);
+            $mform = new \MoodleQuickForm('test', 'post', '');
+            $field->edit_field_add($mform);
+            $field->edit_field_set_required($mform);
+            return array_column($mform->_rules[$field->inputname], 'validation', 'type');
+        };
+
+        $this->assertSame(['required' => 'server'], $rules('repeatable'));
+        $this->assertSame(['required' => 'client'], $rules('text'), 'control: core has its own fields checked in the browser');
+    }
+
+    /**
      * Every set with a value must fill the required columns; an empty optional field passes.
      */
     public function test_edit_validate_field_required_columns(): void {
