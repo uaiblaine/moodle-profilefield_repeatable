@@ -13,6 +13,12 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- The field works on the sign-up form ("Display on signup page") and in the default values of Upload users: its table
+  had no row there and "Add new set" did nothing, so nobody could sign up when the field was required. A locked field
+  keeps what the visitor filled in, and what the identity provider sends when an account is created or logged into; it
+  was dropped with no message. Somebody logged in still cannot change a locked field.
+- Saving a profile after a column's mask was changed no longer turns a value nobody touched into another one. Requires
+  `local_repeatable` 2026100507. No database changes (version `2026100506`).
 - A locked field shows its pattern values with their mask on the edit form, as everywhere else: a column that stores
   values raw showed them raw there. Values not yet re-keyed from version 1 no longer look empty in it.
 - The field's name is marked as required where core asks the user to fill the field; core's own mark stands on a row

@@ -12,7 +12,7 @@ Requirements
 - Moodle 5.3 (branch `MOODLE_503_STABLE`; releases `v5.3-rN`), PHP 8.3 or later. Other Moodle
   versions have their own branches.
 - Required: [moodle-local_repeatable](https://github.com/uaiblaine/moodle-local_repeatable)
-  (`local_repeatable` version 2026100506 or later), the repeatable-sets engine: the column schema,
+  (`local_repeatable` version 2026100507 or later), the repeatable-sets engine: the column schema,
   payload reading, validation, the edit widget, the column editor, the display renderer (templates,
   stylesheet and JavaScript), the projection writer, the Report Builder entity and SQL, and the
   companion bridges live there, and this plugin adapts them to user profile fields. Install it at `local/repeatable` before (or with)
@@ -203,7 +203,8 @@ them (login-time account creation and auth sync skip the check, like the require
 checks). The profile page, Report Builder
 and the privacy export show them masked; Report Builder filters match the stored shape. Changing a
 column's mask or storage does not rewrite stored values: a value that does not fit is shown as
-stored.
+stored, and one the new mask would read as another value stays as stored when the form is saved. Any
+other value takes the new storage the next time its form is saved.
 
 **customfield_pattern is optional.** Without it (always on Moodle 4.5 and 5.0) the Pattern mode is
 not offered and the definition form refuses a new pattern column. A pattern column saved while the

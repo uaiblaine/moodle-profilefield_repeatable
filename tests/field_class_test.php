@@ -1069,4 +1069,99 @@ final class field_class_test extends \advanced_testcase {
         $this->assertFalse($marked(['required' => 1], (int)$user->id), 'An administrator on another profile');
         $this->assertTrue($marked(['required' => 1, 'locked' => 1], (int)$USER->id), 'A locked field the administrator may change');
     }
+
+    /**
+     * The forms of core that never call edit_after_data() start the widget too: sign-up, and "Default values" of Upload users.
+     *
+     * @dataProvider forms_without_after_data_provider
+     * @param string $form
+     */
+    public function test_the_widget_starts_on_every_form_of_core(string $form): void {
+        global $CFG, $PAGE;
+        require_once($CFG->dirroot . '/login/signup_form.php');
+        require_once($CFG->dirroot . '/admin/tool/uploaduser/locallib.php');
+        require_once($CFG->dirroot . '/admin/tool/uploaduser/user_form.php');
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $starts = static function (): array {
+            global $PAGE;
+            $code = implode("\n", (new \ReflectionProperty($PAGE->requires, 'amdjscode'))->getValue($PAGE->requires));
+            $pattern = '~"wrapperid":"(profilefield-repeatable-[^"]*)".*?"readonly":(true|false)~';
+            preg_match_all($pattern, $code, $matches, PREG_SET_ORDER);
+            return array_map(static fn(array $match): array => [$match[1], $match[2]], $matches);
+        };
+        $PAGE->set_url('/login/signup.php');
+        $PAGE->set_context(\context_system::instance());
+        $this->create_field(['signup' => 1, 'locked' => 1]);
+        $this->assertSame([], $starts(), 'Nothing started before the form');
+
+        if ($form === 'signup') {
+            set_config('registerauth', 'email');
+            $this->setUser(0);
+            $html = (new \login_signup_form())->render();
+        } else {
+            $data = ['columns' => ['username'], 'data' => ['iid' => 1, 'previewrows' => 10]];
+            $html = (new \admin_uploaduser_form2(null, $data))->render();
+        }
+
+        $this->assertSame(1, preg_match('~id="(profilefield-repeatable-[^"]*)-label"~', $html, $wrapper));
+        $this->assertSame([[$wrapper[1], 'false']], $starts());
+    }
+
+    /**
+     * The forms of {@see self::test_the_widget_starts_on_every_form_of_core()}.
+     *
+     * @return array
+     */
+    public static function forms_without_after_data_provider(): array {
+        return ['Sign-up' => ['signup'], 'Upload users' => ['uploaduser']];
+    }
+
+    /**
+     * What a visitor fills in a locked field when signing up is stored, and they cannot change it afterwards.
+     *
+     * @dataProvider visitors_provider
+     * @param bool $guest Whether the visitor browses as the guest.
+     */
+    public function test_a_locked_field_is_stored_at_sign_up(bool $guest): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/user/editlib.php');
+
+        $this->resetAfterTest();
+        $this->redirectEmails();
+        $field = $this->create_field(['signup' => 1, 'locked' => 1]);
+        $stored = fn(int $userid): string => (string)$DB->get_field('user_info_data', 'data', [
+            'userid' => $userid,
+            'fieldid' => $field->field->id,
+        ]);
+        $guest ? $this->setGuestUser() : $this->setUser(0);
+
+        $value = '{"@@ID#1":{"name":"Alice","role":"Lead"}}';
+        $user = signup_setup_new_user((object)[
+            'username' => 'visitor',
+            'password' => 'Visitor.2026',
+            'email' => 'visitor@example.com',
+            'firstname' => 'Alice',
+            'lastname' => 'Visitor',
+            $field->inputname => $value,
+        ]);
+        get_auth_plugin('email')->user_signup($user, false);
+        $userid = (int)$DB->get_field('user', 'id', ['username' => 'visitor'], MUST_EXIST);
+        $this->assertSame($value, $stored($userid));
+
+        // The same person, logged in, cannot change it.
+        $this->setUser($userid);
+        profile_save_data((object)['id' => $userid, $field->inputname => '{"@@ID#1":{"name":"Changed","role":"Lead"}}']);
+        $this->assertSame($value, $stored($userid));
+    }
+
+    /**
+     * Who may sign up: nobody logged in, and the guest.
+     *
+     * @return array
+     */
+    public static function visitors_provider(): array {
+        return ['Not logged in' => [false], 'Guest' => [true]];
+    }
 }
