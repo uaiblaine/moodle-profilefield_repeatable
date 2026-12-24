@@ -203,8 +203,9 @@ them (login-time account creation and auth sync skip the check, like the require
 checks). The profile page, Report Builder
 and the privacy export show them masked; Report Builder filters match the stored shape. Changing a
 column's mask or storage does not rewrite stored values: a value that does not fit is shown as
-stored, and one the new mask would read as another value stays as stored when the form is saved. Any
-other value takes the new storage the next time its form is saved.
+stored. The next time a user's form is saved, their values take the new mask and storage, except one
+that would become another value: when the new mask separates its letters and digits in other places,
+or adds a digit of its own to it, the value stays, and is shown, as stored.
 
 **customfield_pattern is optional.** Without it (always on Moodle 4.5 and 5.0) the Pattern mode is
 not offered and the definition form refuses a new pattern column. A pattern column saved while the
