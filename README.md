@@ -12,7 +12,7 @@ Requirements
 - Moodle 5.3 (branch `MOODLE_503_STABLE`; releases `v5.3-rN`), PHP 8.3 or later. Other Moodle
   versions have their own branches.
 - Required: [moodle-local_repeatable](https://github.com/uaiblaine/moodle-local_repeatable)
-  (`local_repeatable` version 2026100506 or later), the repeatable-sets engine: the column schema,
+  (`local_repeatable` version 2026100507 or later), the repeatable-sets engine: the column schema,
   payload reading, validation, the edit widget, the column editor, the display renderer (templates,
   stylesheet and JavaScript), the projection writer, the Report Builder entity and SQL, and the
   companion bridges live there, and this plugin adapts them to user profile fields. Install it at `local/repeatable` before (or with)
@@ -164,6 +164,10 @@ asks for the parent first while it is empty, and is emptied when the parent chan
 - **Dictionary, codes only**: the list offers the dictionary's active items only. On save, a code
   that is not in the dictionary, or has been deactivated, is refused, unless it is the code the
   user already has in that column (a deactivated code stays until the user changes it).
+  A field with such a column is never asked on the sign-up page, because dictionaries are read only by
+  people who are logged in: the definition form refuses "Display on signup page" with it, and a field
+  saved earlier with both is left out of the page. When the field is required and not locked, Moodle
+  asks for it at the first login.
 - **Dictionary, any code**: when no item has the typed code, the list offers `Use code "X"`
   (Enter does the same), and the value is marked "New code, no name yet" until the dictionary
   gets it.
@@ -203,7 +207,9 @@ them (login-time account creation and auth sync skip the check, like the require
 checks). The profile page, Report Builder
 and the privacy export show them masked; Report Builder filters match the stored shape. Changing a
 column's mask or storage does not rewrite stored values: a value that does not fit is shown as
-stored.
+stored. The next time a user's form is saved, their values take the new mask and storage, except one
+that would become another value: when the new mask separates its letters and digits in other places,
+or adds a digit of its own to it, the value stays, and is shown, as stored.
 
 **customfield_pattern is optional.** Without it (always on Moodle 4.5 and 5.0) the Pattern mode is
 not offered and the definition form refuses a new pattern column. A pattern column saved while the
