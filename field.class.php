@@ -55,7 +55,7 @@ class profile_field_repeatable extends profile_field_base {
      * @param moodleform $mform
      */
     public function edit_field_add($mform) {
-        $html = $this->get_widget()->render((string)$this->field->name, $this->widget_ids());
+        $html = $this->get_widget()->render((string)$this->field->name, $this->widget_ids(), $this->is_marked_required());
 
         $mform->addElement('html', $html);
         $mform->addGroup(
@@ -66,6 +66,30 @@ class profile_field_repeatable extends profile_field_base {
             false
         );
         $mform->setType($this->inputname, PARAM_RAW_TRIMMED);
+    }
+
+    /**
+     * Whether core asks this user to fill the field, so that its name is marked as required.
+     *
+     * Core puts its own mark on the row of the hidden input, which has no name. The conditions are core's: the rule is
+     * added only on the user's own profile or at sign-up ({@see profile_field_base::edit_field_set_required()}), and removed
+     * from a field locked for them ({@see profile_field_base::edit_field_set_locked()}).
+     *
+     * @return bool
+     */
+    private function is_marked_required(): bool {
+        global $USER;
+
+        return $this->is_required() && ($this->userid == $USER->id || isguestuser()) && !$this->is_read_only();
+    }
+
+    /**
+     * Whether the field is locked for the current user.
+     *
+     * @return bool
+     */
+    private function is_read_only(): bool {
+        return $this->is_locked() && !has_capability('moodle/user:update', \core\context\system::instance());
     }
 
     /**
@@ -117,10 +141,17 @@ class profile_field_repeatable extends profile_field_base {
      * @param stdClass $user
      */
     public function edit_load_user_data($user) {
-        $payload = \local_repeatable\local\payload::normalise($this->data, $this->get_schema());
-        $payload = $this->get_validator()->for_editing($payload);
+        $user->{$this->inputname} = $this->editing_value();
+    }
 
-        $user->{$this->inputname} = \local_repeatable\local\payload::encode($payload);
+    /**
+     * The stored payload as the form holds it: normalised, pattern values in their displayed (masked) shape.
+     *
+     * @return string
+     */
+    private function editing_value(): string {
+        $payload = \local_repeatable\local\payload::normalise($this->data, $this->get_schema());
+        return \local_repeatable\local\payload::encode($this->get_validator()->for_editing($payload));
     }
 
     /**
@@ -138,6 +169,11 @@ class profile_field_repeatable extends profile_field_base {
             return false;
         }
 
+        // Core gives a locked field its stored text, which a constant puts above the value loaded for editing.
+        if ($this->is_read_only()) {
+            $mform->setConstant($this->inputname, $this->editing_value());
+        }
+
         // The labels of the values the form holds (stored, or submitted after a failed validation)
         // ride on the hidden input: js_call_amd() warns past 1024 characters.
         $group = $mform->getElement($this->inputname);
@@ -152,8 +188,7 @@ class profile_field_repeatable extends profile_field_base {
             }
         }
 
-        $readonly = $this->is_locked() && !has_capability('moodle/user:update', \core\context\system::instance());
-        $this->get_widget()->init_js($this->widget_ids(), $readonly);
+        $this->get_widget()->init_js($this->widget_ids(), $this->is_read_only());
 
         return true;
     }
@@ -186,7 +221,7 @@ class profile_field_repeatable extends profile_field_base {
             // Field not present in form, probably locked and invisible - skip it.
             return;
         }
-        if ($this->is_locked() && !has_capability('moodle/user:update', \core\context\system::instance())) {
+        if ($this->is_read_only()) {
             // Defensive guard: ignore tampered submissions for locked fields.
             return;
         }

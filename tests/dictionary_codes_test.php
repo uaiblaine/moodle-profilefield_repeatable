@@ -388,4 +388,32 @@ final class dictionary_codes_test extends \advanced_testcase {
             'parentdomain' => 'secret']);
         $this->assertSame([], $this->validate($field, [['town' => 'tw']]));
     }
+
+    /**
+     * Saving guessed codes in an any-code column does not read a restricted dictionary back on the profile.
+     */
+    public function test_a_guessed_code_in_an_any_code_column_is_not_named(): void {
+        $record = $this->create_field_record();
+        $user = $this->getDataGenerator()->create_user();
+        $this->store((int)$record->id, (int)$user->id, ['city' => '3550308']);
+        $shown = fn(): string => (new \profile_field_repeatable((int)$record->id, (int)$user->id))->display_data();
+
+        $this->setUser($user);
+        $field = new \profile_field_repeatable((int)$record->id, (int)$user->id);
+        $guess = json_encode(['@@ID#1' => ['city' => '3550308', 'othercity' => '3304557']]);
+        $this->assertSame([], $field->edit_validate_field((object)['id' => (int)$user->id, $field->inputname => $guess]));
+        $field->edit_save_data((object)['id' => $user->id, $field->inputname => $guess]);
+
+        $own = $shown();
+        $this->assertStringContainsString('3304557', $own);
+        $this->assertStringNotContainsString('Rio', $own);
+        // The codes-only column keeps naming the code somebody with the right stored there.
+        $this->assertStringContainsString('São Paulo', $own);
+        // Nor does the edit form hand the name to the page.
+        $this->assertStringNotContainsString('Rio', $this->render_form($field, $guess));
+
+        // Control: the admin reads the dictionary.
+        $this->setAdminUser();
+        $this->assertStringContainsString('Rio', $shown());
+    }
 }
