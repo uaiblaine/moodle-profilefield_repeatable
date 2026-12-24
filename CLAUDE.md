@@ -142,7 +142,7 @@ version); a new step is numbered in its own branch's namespace. r2 has one step,
 removal (`db/upgradelib.php`): savepoint 2026042001 on `main`, 2024100701 / 2025100601 / 2026100501 on
 the 4.5 / 5.1 / 5.3 branches, each branch's `version.php` at or above its own; every r1 install has
 the layer, so the step runs on every branch. `dependencies` names the engine release of the same
-branch (2026042004 / 2024100700 / 2025100600 / 2026100500). `install.xml` keeps
+branch (2026042004 / 2024100700 / 2025100600 / 2026100506). `install.xml` keeps
 `VERSION="2024100700"` on every branch. The plan: `docs/audit-and-direction-2026-10.md` §3.
 
 ## Architecture gotchas
@@ -255,6 +255,11 @@ branch (2026042004 / 2024100700 / 2025100600 / 2026100500). `install.xml` keeps
   unreadable), and no autocomplete. `tests/save_path_test.php` holds this for the paths that skip the
   form (operator with `moodle/user:update` through `profile_save_data()` and the update web service).
 
+- A locked field gets `editing_value()` as its constant after `parent::edit_after_data()`: core sets the raw stored text there,
+  and a constant wins over the value `edit_load_user_data()` loaded.
+- `is_marked_required()` mirrors the conditions of core's `edit_field_set_required()` and `edit_field_set_locked()`; the raw
+  "required" flag would mark the field for an administrator core does not ask.
+
 ### PostgreSQL
 
 - Everything PG-specific sits behind `sql::is_postgres()` (engine) or `get_dbfamily()` in
@@ -292,8 +297,10 @@ branch (2026042004 / 2024100700 / 2025100600 / 2026100500). `install.xml` keeps
   engine's (`bridge\dictionaries`, the renderer, the entity, the widget and column editor, the AMD
   transport), all through the companion's public API and never its tables.
 - The companion is `local_dictionaries` (repo `uaiblaine/moodle-local_dictionaries`). Its domains have
-  a `visibility`; the field resolves codes the viewer already sees, which the companion's contract
-  leaves ungated, so display checks no visibility. Searching is gated by the companion's service:
+  a `visibility`; a codes-only column resolves codes the viewer already sees, which the companion's contract
+  leaves ungated, so its display checks no visibility. An any-code column accepts guessed codes, so its names need the
+  VIEWER's `dictionaries::can_read()` on the profile and in reports (`schema::may_show_name()`). Searching is gated by the
+  companion's service:
   the edit form asks `api::can_read()` first and falls back to a text input.
 - Each branch's `ci.yml` installs the companion's matching `MOODLE_<NNN>_STABLE` branch
   (`plugin-dependencies`): a contract change in either repo turns the other's CI red.

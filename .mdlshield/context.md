@@ -73,8 +73,9 @@ branch per Moodle version (4.5, 5.1, 5.2 = `main`, 5.3).
   core's `profile_save_custom_fields()`, which never calls the plugin. The CSV upload runs
   `edit_validate_field()` itself.
 - **The optional plugins are soft dependencies.** Every use is guarded by `class_exists()` and
-  goes through their public APIs. Stored codes are resolved to labels without a visibility check,
-  as the dictionary plugin's contract allows; submitted codes are not.
+  goes through their public APIs. Stored codes of a codes-only column are resolved to labels without a visibility
+  check, as the dictionary plugin's contract allows; submitted codes are not. A column that accepts any code shows a
+  label only to a viewer who may read the dictionary, since anybody may store a guessed code there.
 - **`define_after_delete()` is not called by core**; the deletion observer removes the rows.
 - A pattern column's error message comes from `customfield_pattern` already escaped and is
   passed into the form error unescaped on purpose.

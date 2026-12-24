@@ -16,6 +16,7 @@
 
 namespace profilefield_repeatable\output;
 
+use local_repeatable\local\bridge\dictionaries;
 use local_repeatable\output\sets_renderer;
 use profilefield_repeatable\local\field_schema;
 use profilefield_repeatable\local\source;
@@ -93,7 +94,8 @@ class display_renderer {
             $accordion ? $this->get_display_accordion_id() : '',
             fn(): array => $this->get_projection_records(),
             $this->output,
-            $this->page
+            $this->page,
+            dictionaries::can_read(...)
         );
 
         return $renderer->render($accordion ? sets_renderer::LAYOUT_ACCORDION : sets_renderer::LAYOUT_PLAIN);
