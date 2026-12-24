@@ -91,7 +91,7 @@ session was resumed on a container that skipped the setup script: attach `moodle
 ```
 field.class.php        profile_field_repeatable (adapter): profile hooks, save transaction, seams, ids
 define.class.php       profile_define_repeatable (adapter): stored field, locked keys, v1 conversion
-classes/form/widget_html.php       the widget's element: starts its module when printed, gone with the hidden input
+classes/form/widget_html.php       the widget's element: starts its module and names the codes when printed, gone with the hidden input
 classes/form/schema_textarea.php   the definition form's textarea: starts the column editor when printed
 classes/local/field_schema.php     the {user_info_field} reader (adapter): from_field(), from_v1(), legacy config
 classes/local/stored_values.php    usage(): reads the field's user_info_data payloads for the engine; locked_labels()
@@ -242,9 +242,10 @@ branch (2026042004 / 2024100700 / 2025100600 / 2026100506). `install.xml` keeps
   form: the wrapper id carries the field id, the user id and the shortname.
 - Dictionary columns are `autocomplete` only with the companion's `api::lookup()` AND
   `api::can_read()` for the editing user, because the search service refuses the rest; the rest stay
-  text inputs. Preloaded labels ride on the hidden input's `data-labels` (`widget::labels()`, read in
-  `edit_after_data()` from the element value, so a failed validation keeps them, with the STORED
-  codes from the validator).
+  text inputs. Preloaded labels ride on the hidden input's `data-labels` (`widget::labels()`, given
+  by `prepare_input()` when the widget is PRINTED, from the element value, so a failed validation keeps them,
+  with the STORED codes from the validator). Not in `edit_after_data()`: a dialogue such as the application
+  form of `enrol_apply` never calls it, and an open column then marked a known code as new.
 - Code checks live in `edit_validate_field()` → the engine's `local\validator` (one `api::lookup()`
   per readable domain), shared by `edit_validate_field()` and `edit_save_data()` through
   `submitted_error()`; login and auth sync skip them (see above). A codes-only column accepts

@@ -64,7 +64,7 @@ class profile_field_repeatable extends profile_field_base {
             $widget,
             $ids,
             $this->is_read_only(),
-            fn(): bool => $mform->elementExists($this->inputname)
+            fn(): bool => $this->prepare_input($mform)
         ));
         $mform->addGroup(
             [$mform->createElement('hidden', $this->inputname, '', ['id' => $this->get_hidden_id()])],
@@ -74,6 +74,36 @@ class profile_field_repeatable extends profile_field_base {
             false
         );
         $mform->setType($this->inputname, PARAM_RAW_TRIMMED);
+    }
+
+    /**
+     * Give the hidden input the names of the dictionary codes it holds, just before the form is printed.
+     *
+     * The value is the stored one, or the submitted one after a failed validation. A code the current user may not look up
+     * gets no name ({@see \local_repeatable\form\widget::labels()}). The names ride on the input because js_call_amd()
+     * warns past 1024 characters.
+     *
+     * @param MoodleQuickForm $mform
+     * @return bool False when the form no longer holds the input.
+     */
+    private function prepare_input(MoodleQuickForm $mform): bool {
+        if (!$mform->elementExists($this->inputname)) {
+            return false;
+        }
+
+        $group = $mform->getElement($this->inputname);
+        if ($group instanceof \MoodleQuickForm_group) {
+            foreach ($group->getElements() as $element) {
+                if ($element->getName() === $this->inputname) {
+                    $labels = $this->get_widget()->labels((string)$element->getValue(), $this->get_validator()->stored_codes());
+                    $element->updateAttributes([
+                        'data-labels' => json_encode((object)$labels, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
+                    ]);
+                }
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -198,20 +228,6 @@ class profile_field_repeatable extends profile_field_base {
         // Core gives a locked field its stored text, which a constant puts above the value loaded for editing.
         if ($this->is_read_only()) {
             $mform->setConstant($this->inputname, $this->editing_value());
-        }
-
-        // The labels of the values the form holds (stored, or submitted after a failed validation)
-        // ride on the hidden input: js_call_amd() warns past 1024 characters.
-        $group = $mform->getElement($this->inputname);
-        if ($group instanceof \MoodleQuickForm_group) {
-            foreach ($group->getElements() as $element) {
-                if ($element->getName() === $this->inputname) {
-                    $labels = $this->get_widget()->labels((string)$element->getValue(), $this->get_validator()->stored_codes());
-                    $element->updateAttributes([
-                        'data-labels' => json_encode((object)$labels, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
-                    ]);
-                }
-            }
         }
 
         return true;

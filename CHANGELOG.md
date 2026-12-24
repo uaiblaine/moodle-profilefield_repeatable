@@ -22,7 +22,8 @@ All notable changes to this project will be documented in this file.
   was dropped with no message. Somebody logged in still cannot change a locked field.
 - The table works where a profile field is asked in a dialogue, such as the application form of `enrol_apply`: it had no
   row there and "Add new set" did nothing. So does the column editor of the definition form after a refused save, which
-  came back as plain JSON.
+  came back as plain JSON. The codes the user already has are shown with their names there, and on the plain page of
+  `enrol_apply`, where a "Dictionary, any code" column marked them "New code, no name yet".
 - Upload users leaves the whole field out of "Default values" when the file has its column: an empty table with a button
   that did nothing stayed there.
 - Saving a profile after a column's mask was changed no longer turns a value nobody touched into another one. Requires
