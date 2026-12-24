@@ -160,8 +160,6 @@ final class define_class_test extends \advanced_testcase {
      * The editor learns which keys hold values, from the stored field, and how many users have data.
      */
     public function test_define_after_data_locks_the_keys_holding_values(): void {
-        global $PAGE;
-
         $this->resetAfterTest();
         $fielddata = $this->generator()->create_field(['Name', 'Role', 'Notes']);
         $user1 = $this->getDataGenerator()->create_user();
@@ -187,9 +185,33 @@ final class define_class_test extends \advanced_testcase {
         $this->assertEquals(2, $element->getAttribute('data-users'));
         $this->assertStringContainsString("\n", $element->getValue(), 'Pretty-printed for editing without JavaScript');
         $this->assertSame(['renamed'], \local_repeatable\local\schema::from_json($element->getValue())->keys());
+    }
 
-        $amdjscode = (new \ReflectionProperty($PAGE->requires, 'amdjscode'))->getValue($PAGE->requires);
-        $this->assertStringContainsString('local_repeatable/columneditor', implode("\n", $amdjscode));
+    /**
+     * The column editor starts in core's dialogue of the field, when it opens and when it comes back with an error.
+     *
+     * Core validates the form before it starts to collect the JavaScript the dialogue receives.
+     */
+    public function test_the_column_editor_starts_in_the_dialogue(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $field = $this->generator()->create_field(['Name'], ['shortname' => 'people']);
+        $data = ['id' => $field->id];
+        $form = \core_user\form\profile_field_form::class;
+
+        $opened = \core_form\external\dynamic_form::execute($form, http_build_query($data));
+        $this->assertStringContainsString('data-region="local-repeatable-schema"', $opened['html']);
+        $this->assertSame(1, substr_count($opened['javascript'], 'local_repeatable/columneditor\'], function'));
+
+        $refused = \core_form\external\dynamic_form::execute($form, http_build_query($form::mock_ajax_submit($data + [
+            'shortname' => 'people',
+            'name' => 'People',
+            'categoryid' => $field->categoryid,
+            'param1' => 'not a schema',
+        ])));
+        $this->assertFalse($refused['submitted']);
+        $this->assertStringContainsString('data-region="local-repeatable-schema"', $refused['html']);
+        $this->assertSame(1, substr_count($refused['javascript'], 'local_repeatable/columneditor\'], function'));
     }
 
     /**

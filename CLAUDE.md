@@ -91,6 +91,8 @@ session was resumed on a container that skipped the setup script: attach `moodle
 ```
 field.class.php        profile_field_repeatable (adapter): profile hooks, save transaction, seams, ids
 define.class.php       profile_define_repeatable (adapter): stored field, locked keys, v1 conversion
+classes/form/widget_html.php       the widget's element: starts its module when printed, gone with the hidden input
+classes/form/schema_textarea.php   the definition form's textarea: starts the column editor when printed
 classes/local/field_schema.php     the {user_info_field} reader (adapter): from_field(), from_v1(), legacy config
 classes/local/stored_values.php    usage(): reads the field's user_info_data payloads for the engine; locked_labels()
 classes/local/source.php           implements the engine's local\projection\source: {user_info_data}, owner userid
@@ -198,7 +200,7 @@ branch (2026042004 / 2024100700 / 2025100600 / 2026100506). `install.xml` keeps
 - The define form is a modal `dynamic_form`; the editor's data (locked keys, users, domains) rides
   in data attributes of the textarea, because `js_call_amd()` warns past 1024 characters:
   `define_after_data()` reads the usage of the STORED field and hands it to the engine's
-  `column_editor::attributes()`, then `init_js()` loads `local_repeatable/columneditor`.
+  `column_editor::attributes()`, and `form\schema_textarea` loads `local_repeatable/columneditor`.
   `bridge\dictionaries::domains()` (engine) reads `\local_dictionaries\api::list_domains()`; its `parentdomain`
   feeds the editor's parent-mismatch warning and `schema::validate()`'s `$parentdomains` rule.
 
@@ -257,8 +259,12 @@ branch (2026042004 / 2024100700 / 2025100600 / 2026100506). `install.xml` keeps
 
 - A locked field gets `editing_value()` as its constant after `parent::edit_after_data()`: core sets the raw stored text there,
   and a constant wins over the value `edit_load_user_data()` loaded.
-- The widget's module is asked for in `edit_field_add()`: core's sign-up form and the default values of Upload users never call
-  `edit_after_data()`. `is_read_only()` locks only somebody logged in and not the guest, because core freezes nothing at sign-up or login.
+- The widget's module is asked for when its element is PRINTED (`form\widget_html::accept()`), and the column editor's likewise
+  (`form\schema_textarea`): core's sign-up form and the default values of Upload users never call `edit_after_data()`, and a
+  dialogue (`core_form\external\dynamic_form::execute()`) defines and validates its form before it collects JavaScript.
+- `widget_html` prints nothing once the form lost the field's input: Upload users removes it by name for a column of the file,
+  and an html element has no name.
+- `is_read_only()` locks only somebody logged in and not the guest, because core freezes nothing at sign-up or login.
 - A codes-only column keeps the field off the sign-up form: `field_schema::fits_sign_up()`, asked by `is_signup_field()` (which
   core reads for the form and the app's service, so stored fields follow) and by the definition form. A visitor passes no
   `api::can_read()`, so the validator would refuse every code; accepting them there would let anybody probe a dictionary.

@@ -20,6 +20,11 @@ All notable changes to this project will be documented in this file.
   login. A locked field
   keeps what the visitor filled in, and what the identity provider sends when an account is created or logged into; it
   was dropped with no message. Somebody logged in still cannot change a locked field.
+- The table works where a profile field is asked in a dialogue, such as the application form of `enrol_apply`: it had no
+  row there and "Add new set" did nothing. So does the column editor of the definition form after a refused save, which
+  came back as plain JSON.
+- Upload users leaves the whole field out of "Default values" when the file has its column: an empty table with a button
+  that did nothing stayed there.
 - Saving a profile after a column's mask was changed no longer turns a value nobody touched into another one. Requires
   `local_repeatable` 2026100507. No database changes (version `2026100506`).
 - A locked field shows its pattern values with their mask on the edit form, as everywhere else: a column that stores

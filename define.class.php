@@ -38,12 +38,11 @@ class profile_define_repeatable extends profile_define_base {
      * @param MoodleQuickForm $form
      */
     public function define_form_specific($form) {
-        $form->addElement(
-            'textarea',
+        $form->addElement(new \profilefield_repeatable\form\schema_textarea(
             'param1',
             get_string('columns', 'profilefield_repeatable'),
             \local_repeatable\form\column_editor::element_attributes()
-        );
+        ));
         $form->setType('param1', PARAM_RAW);
         $form->addHelpButton('param1', 'columns', 'profilefield_repeatable');
 
@@ -72,7 +71,8 @@ class profile_define_repeatable extends profile_define_base {
      * The engine's {@see \local_repeatable\form\column_editor} builds the textarea's data
      * attributes; this adapter reads the locked keys from the stored field, never from the
      * submitted schema, and {@see self::define_validate_specific()} enforces them. A field still on
-     * the version 1 parameters is shown as its version 2 schema.
+     * the version 1 parameters is shown as its version 2 schema. The textarea itself starts the editor
+     * ({@see \profilefield_repeatable\form\schema_textarea}).
      *
      * @param MoodleQuickForm $mform
      */
@@ -101,7 +101,6 @@ class profile_define_repeatable extends profile_define_base {
         }
 
         $element->updateAttributes(\local_repeatable\form\column_editor::attributes($usage, $this->pattern_available()));
-        \local_repeatable\form\column_editor::init_js();
     }
 
     /**
