@@ -14,7 +14,10 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - The field works on the sign-up form ("Display on signup page") and in the default values of Upload users: its table
-  had no row there and "Add new set" did nothing, so nobody could sign up when the field was required. A locked field
+  had no row there and "Add new set" did nothing, so nobody could sign up when the field was required. A field with a
+  "Dictionary, codes only" column is no longer asked at sign-up, and its definition form refuses the setting: a visitor
+  may read no dictionary, so every code was refused. When it is required and not locked, core asks for it at the first
+  login. A locked field
   keeps what the visitor filled in, and what the identity provider sends when an account is created or logged into; it
   was dropped with no message. Somebody logged in still cannot change a locked field.
 - Saving a profile after a column's mask was changed no longer turns a value nobody touched into another one. Requires

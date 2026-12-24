@@ -102,6 +102,18 @@ class profile_field_repeatable extends profile_field_base {
     }
 
     /**
+     * Whether the sign-up form and the sign-up service of the app ask for the field.
+     *
+     * Never with a codes-only column, whatever the stored setting says: every code of a visitor would be refused, and
+     * nobody could sign up with a required field. Core asks for an empty required field, unless it is locked, at the first login.
+     *
+     * @return bool
+     */
+    public function is_signup_field() {
+        return parent::is_signup_field() && \profilefield_repeatable\local\field_schema::fits_sign_up($this->get_schema());
+    }
+
+    /**
      * Whether customfield_pattern offers the API pattern columns need.
      *
      * The one seam between this field and {@see \local_repeatable\local\bridge\pattern::available()},
