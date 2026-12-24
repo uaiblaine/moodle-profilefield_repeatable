@@ -60,11 +60,13 @@ Feature: Dictionary columns are picked through an autocomplete
     And I press "Add column"
     And I click on ".local-repeatable-columneditor [data-field='mode'][value='dictionary']" "css_element"
     And I set the field with xpath "//select[@data-field='domain']" to "langs"
-    And I set the field with xpath "//select[@data-field='parent']" to "Column 1"
+    # A select reached by xpath takes the option's value: the position of the column.
+    And I set the field with xpath "//select[@data-field='parent']" to "0"
     When I click on ".local-repeatable-ce-toggle[data-index='0']" "css_element"
     And I set the field "Column name" to "Region"
     And I click on ".local-repeatable-ce-toggle[data-index='1']" "css_element"
-    Then the field with xpath "//select[@data-field='parent']" matches value "Region"
+    Then the field with xpath "//select[@data-field='parent']" matches value "0"
+    And I should see "Region" in the "//select[@data-field='parent']" "xpath_element"
     And ".local-repeatable-columneditor[aria-labelledby$='_label']" "css_element" should exist
     And I click on "Save changes" "button"
     And I should see "Places"
