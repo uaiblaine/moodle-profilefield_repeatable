@@ -50,15 +50,22 @@ class profile_field_repeatable extends profile_field_base {
      * is wrapped in a group carrying the field's input name: the group is a visible form row
      * placed under the widget, and a validation error keyed by the input name renders there.
      * The widget points at that error with aria-describedby. The widget itself is the engine's
-     * ({@see \local_repeatable\form\widget}). Its module is asked for here, because core's sign-up form and
-     * the default values of the user upload never call {@see self::edit_after_data()}.
+     * ({@see \local_repeatable\form\widget}); the element that prints it starts its module
+     * ({@see \profilefield_repeatable\form\widget_html}).
      *
      * @param moodleform $mform
      */
     public function edit_field_add($mform) {
-        $html = $this->get_widget()->render((string)$this->field->name, $this->widget_ids(), $this->is_marked_required());
+        $widget = $this->get_widget();
+        $ids = $this->widget_ids();
 
-        $mform->addElement('html', $html);
+        $mform->addElement(new \profilefield_repeatable\form\widget_html(
+            $widget->render((string)$this->field->name, $ids, $this->is_marked_required()),
+            $widget,
+            $ids,
+            $this->is_read_only(),
+            fn(): bool => $mform->elementExists($this->inputname)
+        ));
         $mform->addGroup(
             [$mform->createElement('hidden', $this->inputname, '', ['id' => $this->get_hidden_id()])],
             $this->inputname,
@@ -67,8 +74,6 @@ class profile_field_repeatable extends profile_field_base {
             false
         );
         $mform->setType($this->inputname, PARAM_RAW_TRIMMED);
-
-        $this->get_widget()->init_js($this->widget_ids(), $this->is_read_only());
     }
 
     /**
