@@ -259,6 +259,9 @@ branch (2026042004 / 2024100700 / 2025100600 / 2026100506). `install.xml` keeps
   and a constant wins over the value `edit_load_user_data()` loaded.
 - The widget's module is asked for in `edit_field_add()`: core's sign-up form and the default values of Upload users never call
   `edit_after_data()`. `is_read_only()` locks only somebody logged in and not the guest, because core freezes nothing at sign-up or login.
+- A codes-only column keeps the field off the sign-up form: `field_schema::fits_sign_up()`, asked by `is_signup_field()` (which
+  core reads for the form and the app's service, so stored fields follow) and by the definition form. A visitor passes no
+  `api::can_read()`, so the validator would refuse every code; accepting them there would let anybody probe a dictionary.
 - `is_marked_required()` mirrors the conditions of core's `edit_field_set_required()` and `edit_field_set_locked()`; the raw
   "required" flag would mark the field for an administrator core does not ask.
 

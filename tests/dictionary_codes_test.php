@@ -416,4 +416,92 @@ final class dictionary_codes_test extends \advanced_testcase {
         $this->setAdminUser();
         $this->assertStringContainsString('Rio', $shown());
     }
+
+    /**
+     * A field a visitor could never fill is not asked at sign-up, however it was stored; the account answers it once logged in.
+     *
+     * @dataProvider sign_up_provider
+     * @param array $params The column parameters of the field: param1, a schema or version 1 labels, and param3.
+     * @param bool $asked Whether the sign-up form asks for the field.
+     */
+    public function test_sign_up_asks_only_what_a_visitor_may_fill(array $params, bool $asked): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/login/signup_form.php');
+
+        set_config('registerauth', 'email');
+        /** @var \profilefield_repeatable_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('profilefield_repeatable');
+        if (is_array($params['param1'])) {
+            $params['param1'] = $generator->schema_json($params['param1']);
+        }
+        $record = $generator->create_field([], $params + ['required' => 1, 'signup' => 1]);
+        $field = new \profile_field_repeatable((int)$record->id, 0);
+        $value = json_encode(['@@ID#1' => ['language' => 'pt']]);
+
+        $this->setUser(0);
+        $this->assertFalse(\local_dictionaries\api::can_read('langs'), 'A visitor reads no dictionary');
+        $inputs = array_map(static fn(\stdClass $offered): string => $offered->object->inputname, profile_get_signup_fields());
+        // The visitor fills whatever is asked, and is let in.
+        $visitor = [
+            'username' => 'visitor',
+            'password' => 'Visitor.2026',
+            'email' => 'visitor@example.com',
+            'email2' => 'visitor@example.com',
+            'firstname' => 'Vera',
+            'lastname' => 'Visitor',
+        ];
+        $this->assertSame([], signup_validate_data($visitor + array_fill_keys($inputs, $value), []));
+        $this->assertSame($asked ? [$field->inputname] : [], $inputs);
+        $this->assertSame($asked, str_contains((new \login_signup_form())->render(), 'data-columns='));
+        // An empty answer is refused only where the question was asked.
+        $this->assertSame($inputs, array_keys(signup_validate_data($visitor + array_fill_keys($inputs, '{}'), [])));
+
+        // Once logged in, core asks for a required field that is empty, and the code is accepted.
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $this->assertFalse(profile_has_required_custom_fields_set((int)$user->id));
+        $usernew = (object)['id' => (int)$user->id, $field->inputname => $value];
+        $this->assertSame([], profile_validation($usernew, []));
+        profile_save_data($usernew);
+        $this->assertTrue(profile_has_required_custom_fields_set((int)$user->id));
+    }
+
+    /**
+     * Fields set to show on the sign-up form.
+     *
+     * @return array
+     */
+    public static function sign_up_provider(): array {
+        $column = static fn(string $mode): array => ['param1' => [
+            ['key' => 'note', 'label' => 'Note'],
+            ['key' => 'language', 'label' => 'Language', 'mode' => $mode, 'domain' => 'langs'],
+        ]];
+        return [
+            'codes only' => [$column('dictionary'), false],
+            'any code' => [$column('dictionary_open'), true],
+            'version 1, mapped to a dictionary' => [['param1' => 'Language', 'param3' => 'Language|langs'], false],
+            'version 1, free text' => [['param1' => 'Language'], true],
+        ];
+    }
+
+    /**
+     * The definition form does not offer visitors a field with a codes-only column.
+     */
+    public function test_define_refuses_a_codes_only_column_at_sign_up(): void {
+        /** @var \profilefield_repeatable_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('profilefield_repeatable');
+        $errors = static fn(string $mode, int $signup): array => (new \profile_define_repeatable())->define_validate((object)[
+            'id' => 0,
+            'shortname' => 'langs',
+            'signup' => $signup,
+            'param1' => $generator->schema_json([['label' => 'Language', 'mode' => $mode, 'domain' => 'langs']]),
+        ], []);
+
+        $this->assertSame(
+            ['signup' => get_string('errorsignupcodes', 'profilefield_repeatable')],
+            $errors('dictionary', 1)
+        );
+        $this->assertSame([], $errors('dictionary', 0));
+        $this->assertSame([], $errors('dictionary_open', 1));
+    }
 }

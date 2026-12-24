@@ -28,6 +28,7 @@ $string['columns_help'] =
 $string['datasourcerepeatablesets'] = 'Conjuntos de campo de perfil repetível';
 $string['entityrepeatablesetnamed'] = '{$a}';
 $string['errorsaverejected'] = 'Os conjuntos repetíveis do campo {$a} não foram salvos: eles não passam nas verificações do campo.';
+$string['errorsignupcodes'] = 'Um campo com uma coluna "Dicionário, só códigos" não pode ficar na página de cadastro, porque só quem entrou no site consulta os dicionários. Escolha Não aqui ou mude a coluna para "Dicionário, qualquer código".';
 $string['pluginname'] = 'Conjunto repetível';
 $string['privacy:metadata:profilefield_repeatable:data'] = 'Dados do usuário do campo de perfil de conjunto repetível';
 $string['privacy:metadata:profilefield_repeatable:dataformat'] =

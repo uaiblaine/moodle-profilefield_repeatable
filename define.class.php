@@ -123,7 +123,9 @@ class profile_define_repeatable extends profile_define_base {
      * error region of the form row ({@see \local_repeatable\form\column_editor::errors()}).
      * The keys holding values are read from the stored field's payloads, whatever the editor
      * sent: a schema that drops one is rejected. Pattern columns are checked by customfield_pattern;
-     * without it, only the stored field's pattern columns may be submitted, unchanged.
+     * without it, only the stored field's pattern columns may be submitted, unchanged. A valid schema
+     * with a codes-only column cannot be shown on the sign-up form
+     * ({@see \profilefield_repeatable\local\field_schema::fits_sign_up()}).
      *
      * @param stdClass|array $data
      * @param array $files
@@ -147,11 +149,15 @@ class profile_define_repeatable extends profile_define_base {
             $storedpatterns,
             $this->pattern_available()
         );
-        if (empty($errors)) {
-            return [];
+        if (!empty($errors)) {
+            return ['param1' => implode('<br>', $errors)];
         }
 
-        return ['param1' => implode('<br>', $errors)];
+        $schema = \local_repeatable\local\schema::from_json((string)$data->param1);
+        if (!empty($data->signup) && !\profilefield_repeatable\local\field_schema::fits_sign_up($schema)) {
+            return ['signup' => get_string('errorsignupcodes', 'profilefield_repeatable')];
+        }
+        return [];
     }
 
     /**

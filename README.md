@@ -164,6 +164,10 @@ asks for the parent first while it is empty, and is emptied when the parent chan
 - **Dictionary, codes only**: the list offers the dictionary's active items only. On save, a code
   that is not in the dictionary, or has been deactivated, is refused, unless it is the code the
   user already has in that column (a deactivated code stays until the user changes it).
+  A field with such a column is never asked on the sign-up page, because dictionaries are read only by
+  people who are logged in: the definition form refuses "Display on signup page" with it, and a field
+  saved earlier with both is left out of the page. When the field is required and not locked, Moodle
+  asks for it at the first login.
 - **Dictionary, any code**: when no item has the typed code, the list offers `Use code "X"`
   (Enter does the same), and the value is marked "New code, no name yet" until the dictionary
   gets it.
