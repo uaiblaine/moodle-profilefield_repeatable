@@ -13,6 +13,23 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- A form with a required field goes through at the first try, on the user's own profile and at sign-up. The browser asked
+  for the field before the table had handed over its sets, so a filled form was stopped with "Required".
+- The field works on the sign-up form ("Display on signup page") and in the default values of Upload users: its table
+  had no row there and "Add new set" did nothing, so nobody could sign up when the field was required. A field with a
+  "Dictionary, codes only" column is no longer asked at sign-up, and its definition form refuses the setting: a visitor
+  may read no dictionary, so every code was refused. When it is required and not locked, core asks for it at the first
+  login. A locked field
+  keeps what the visitor filled in, and what the identity provider sends when an account is created or logged into; it
+  was dropped with no message. Somebody logged in still cannot change a locked field.
+- The table works where a profile field is asked in a dialogue, such as the application form of `enrol_apply`: it had no
+  row there and "Add new set" did nothing. So does the column editor of the definition form after a refused save, which
+  came back as plain JSON. The codes the user already has are shown with their names there, and on the plain page of
+  `enrol_apply`, where a "Dictionary, any code" column marked them "New code, no name yet".
+- Upload users leaves the whole field out of "Default values" when the file has its column: an empty table with a button
+  that did nothing stayed there.
+- Saving a profile after a column's mask was changed no longer turns a value nobody touched into another one. Requires
+  `local_repeatable` 2026100507. No database changes (version `2026100506`).
 - A locked field shows its pattern values with their mask on the edit form, as everywhere else: a column that stores
   values raw showed them raw there. Values not yet re-keyed from version 1 no longer look empty in it.
 - The field's name is marked as required where core asks the user to fill the field; core's own mark stands on a row
@@ -25,6 +42,8 @@ All notable changes to this project will be documented in this file.
   tags from all activity names" (`formatstringstriptags`), where `format_string()` returns HTML even with escaping off
   and "R&D" was drawn as "R&amp;D". It is formatted by the new `local\plaintext` helper, held by a test that scans the
   plugin. Nothing changes with the setting on. No database changes (version `2026100503`).
+- **In a dialogue, the table of sets names its error for a screen reader.** Core adds a suffix to the ids it makes there, so the
+  table pointed at an error region that did not exist.
 
 ### Changed
 

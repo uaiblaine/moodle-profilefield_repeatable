@@ -47,3 +47,28 @@ Feature: Repeatable profile field editing and display
     And I set the field "Level" in the "Testing" "fieldset" to "C2"
     And I press "Update profile"
     And I should not see "Set 1: Level is required."
+
+  Scenario: A visitor fills a required and locked field on the sign-up form
+    Given the following "custom profile fields" exist:
+      | datatype   | shortname | name            | signup | required | locked | param1                                                                                                |
+      | repeatable | home      | Family language | 1      | 1        | 1      | {"version":2,"columns":[{"key":"home_language","label":"Home language","mode":"free","title":true}]} |
+    And the following config values are set as admin:
+      | registerauth   | email |
+      | passwordpolicy | 0     |
+    And I am on homepage
+    And I click on "Sign up" "link"
+    And I expand all fieldsets
+    And I set the following fields to these values:
+      | Username      | visitor1             |
+      | Password      | visitor1             |
+      | Email address | visitor1@example.com |
+      | Email (again) | visitor1@example.com |
+      | First name    | Vera                 |
+      | Last name     | Visitor              |
+      | Home language | Portuguese           |
+    When I press "Create my new account"
+    And I should see "Confirm your account"
+    And I confirm email for "visitor1"
+    And I follow "Profile" in the user menu
+    Then I should see "Family language"
+    And I should see "Portuguese"

@@ -50,22 +50,62 @@ class profile_field_repeatable extends profile_field_base {
      * is wrapped in a group carrying the field's input name: the group is a visible form row
      * placed under the widget, and a validation error keyed by the input name renders there.
      * The widget points at that error with aria-describedby. The widget itself is the engine's
-     * ({@see \local_repeatable\form\widget}).
+     * ({@see \local_repeatable\form\widget}); the element that prints it starts its module
+     * ({@see \profilefield_repeatable\form\widget_html}).
      *
      * @param moodleform $mform
      */
     public function edit_field_add($mform) {
-        $html = $this->get_widget()->render((string)$this->field->name, $this->widget_ids(), $this->is_marked_required());
+        $widget = $this->get_widget();
+        $ids = $this->widget_ids();
 
-        $mform->addElement('html', $html);
+        $mform->addElement(new \profilefield_repeatable\form\widget_html(
+            $widget->render((string)$this->field->name, $ids, $this->is_marked_required()),
+            $widget,
+            $ids,
+            $this->is_read_only(),
+            fn(): bool => $this->prepare_input($mform)
+        ));
         $mform->addGroup(
             [$mform->createElement('hidden', $this->inputname, '', ['id' => $this->get_hidden_id()])],
             $this->inputname,
             '',
             '',
-            false
+            false,
+            // The id core would make, but without the suffix a dialogue adds: get_error_id() has to name the error region.
+            ['id' => 'id_' . $this->inputname]
         );
         $mform->setType($this->inputname, PARAM_RAW_TRIMMED);
+    }
+
+    /**
+     * Give the hidden input the names of the dictionary codes it holds, just before the form is printed.
+     *
+     * The value is the stored one, or the submitted one after a failed validation. A code the current user may not look up
+     * gets no name ({@see \local_repeatable\form\widget::labels()}). The names ride on the input because js_call_amd()
+     * warns past 1024 characters.
+     *
+     * @param MoodleQuickForm $mform
+     * @return bool False when the form no longer holds the input.
+     */
+    private function prepare_input(MoodleQuickForm $mform): bool {
+        if (!$mform->elementExists($this->inputname)) {
+            return false;
+        }
+
+        $group = $mform->getElement($this->inputname);
+        if ($group instanceof \MoodleQuickForm_group) {
+            foreach ($group->getElements() as $element) {
+                if ($element->getName() === $this->inputname) {
+                    $labels = $this->get_widget()->labels((string)$element->getValue(), $this->get_validator()->stored_codes());
+                    $element->updateAttributes([
+                        'data-labels' => json_encode((object)$labels, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
+                    ]);
+                }
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -84,12 +124,44 @@ class profile_field_repeatable extends profile_field_base {
     }
 
     /**
+     * Ask for the field on the server.
+     *
+     * Core's rule runs in the browser, on a listener that comes before the one with which the table writes its sets into the
+     * hidden input: it read an empty input and stopped a form that was filled in.
+     *
+     * @param MoodleQuickForm $mform
+     */
+    public function edit_field_set_required($mform) {
+        if ($this->is_marked_required()) {
+            $mform->addRule($this->inputname, get_string('required'), 'required', null, 'server');
+        }
+    }
+
+    /**
      * Whether the field is locked for the current user.
+     *
+     * A lock holds for somebody logged in. Without anybody the account is being created or logged into (sign-up, first
+     * login, on-login updates), and core freezes no field there; the guest may sign up too.
      *
      * @return bool
      */
     private function is_read_only(): bool {
-        return $this->is_locked() && !has_capability('moodle/user:update', \core\context\system::instance());
+        return $this->is_locked()
+            && isloggedin()
+            && !isguestuser()
+            && !has_capability('moodle/user:update', \core\context\system::instance());
+    }
+
+    /**
+     * Whether the sign-up form and the sign-up service of the app ask for the field.
+     *
+     * Never with a codes-only column, whatever the stored setting says: every code of a visitor would be refused, and
+     * nobody could sign up with a required field. Core asks for an empty required field, unless it is locked, at the first login.
+     *
+     * @return bool
+     */
+    public function is_signup_field() {
+        return parent::is_signup_field() && \profilefield_repeatable\local\field_schema::fits_sign_up($this->get_schema());
     }
 
     /**
@@ -173,22 +245,6 @@ class profile_field_repeatable extends profile_field_base {
         if ($this->is_read_only()) {
             $mform->setConstant($this->inputname, $this->editing_value());
         }
-
-        // The labels of the values the form holds (stored, or submitted after a failed validation)
-        // ride on the hidden input: js_call_amd() warns past 1024 characters.
-        $group = $mform->getElement($this->inputname);
-        if ($group instanceof \MoodleQuickForm_group) {
-            foreach ($group->getElements() as $element) {
-                if ($element->getName() === $this->inputname) {
-                    $labels = $this->get_widget()->labels((string)$element->getValue(), $this->get_validator()->stored_codes());
-                    $element->updateAttributes([
-                        'data-labels' => json_encode((object)$labels, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
-                    ]);
-                }
-            }
-        }
-
-        $this->get_widget()->init_js($this->widget_ids(), $this->is_read_only());
 
         return true;
     }

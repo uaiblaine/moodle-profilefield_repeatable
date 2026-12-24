@@ -38,12 +38,11 @@ class profile_define_repeatable extends profile_define_base {
      * @param MoodleQuickForm $form
      */
     public function define_form_specific($form) {
-        $form->addElement(
-            'textarea',
+        $form->addElement(new \profilefield_repeatable\form\schema_textarea(
             'param1',
             get_string('columns', 'profilefield_repeatable'),
             \local_repeatable\form\column_editor::element_attributes()
-        );
+        ));
         $form->setType('param1', PARAM_RAW);
         $form->addHelpButton('param1', 'columns', 'profilefield_repeatable');
 
@@ -72,7 +71,8 @@ class profile_define_repeatable extends profile_define_base {
      * The engine's {@see \local_repeatable\form\column_editor} builds the textarea's data
      * attributes; this adapter reads the locked keys from the stored field, never from the
      * submitted schema, and {@see self::define_validate_specific()} enforces them. A field still on
-     * the version 1 parameters is shown as its version 2 schema.
+     * the version 1 parameters is shown as its version 2 schema. The textarea itself starts the editor
+     * ({@see \profilefield_repeatable\form\schema_textarea}).
      *
      * @param MoodleQuickForm $mform
      */
@@ -101,7 +101,6 @@ class profile_define_repeatable extends profile_define_base {
         }
 
         $element->updateAttributes(\local_repeatable\form\column_editor::attributes($usage, $this->pattern_available()));
-        \local_repeatable\form\column_editor::init_js();
     }
 
     /**
@@ -123,7 +122,9 @@ class profile_define_repeatable extends profile_define_base {
      * error region of the form row ({@see \local_repeatable\form\column_editor::errors()}).
      * The keys holding values are read from the stored field's payloads, whatever the editor
      * sent: a schema that drops one is rejected. Pattern columns are checked by customfield_pattern;
-     * without it, only the stored field's pattern columns may be submitted, unchanged.
+     * without it, only the stored field's pattern columns may be submitted, unchanged. A valid schema
+     * with a codes-only column cannot be shown on the sign-up form
+     * ({@see \profilefield_repeatable\local\field_schema::fits_sign_up()}).
      *
      * @param stdClass|array $data
      * @param array $files
@@ -147,11 +148,15 @@ class profile_define_repeatable extends profile_define_base {
             $storedpatterns,
             $this->pattern_available()
         );
-        if (empty($errors)) {
-            return [];
+        if (!empty($errors)) {
+            return ['param1' => implode('<br>', $errors)];
         }
 
-        return ['param1' => implode('<br>', $errors)];
+        $schema = \local_repeatable\local\schema::from_json((string)$data->param1);
+        if (!empty($data->signup) && !\profilefield_repeatable\local\field_schema::fits_sign_up($schema)) {
+            return ['signup' => get_string('errorsignupcodes', 'profilefield_repeatable')];
+        }
+        return [];
     }
 
     /**

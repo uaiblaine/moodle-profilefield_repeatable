@@ -28,6 +28,7 @@ $string['columns_help'] =
 $string['datasourcerepeatablesets'] = 'Repeatable profile field sets';
 $string['entityrepeatablesetnamed'] = '{$a}';
 $string['errorsaverejected'] = 'The repeatable sets of field {$a} were not saved: they do not pass the field\'s checks.';
+$string['errorsignupcodes'] = 'A field with a "Dictionary, codes only" column cannot be on the sign-up page, because dictionaries are read only by people who are logged in. Choose No here, or change the column to "Dictionary, any code".';
 $string['pluginname'] = 'Repeatable set';
 $string['privacy:metadata:profilefield_repeatable:data'] = 'Repeatable set user profile field user data';
 $string['privacy:metadata:profilefield_repeatable:dataformat'] =

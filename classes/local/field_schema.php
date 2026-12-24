@@ -151,6 +151,20 @@ final class field_schema {
     }
 
     /**
+     * Whether a visitor may fill a field with these columns when signing up.
+     *
+     * A codes-only column takes nothing from somebody who may not read its dictionary
+     * ({@see \local_repeatable\local\validator::error()}), and a visitor reads none
+     * ({@see \local_dictionaries\api::can_read()}): the open ones are for logged-in users.
+     *
+     * @param schema $schema
+     * @return bool
+     */
+    public static function fits_sign_up(schema $schema): bool {
+        return !in_array(schema::MODE_DICTIONARY, array_column($schema->columns(), 'mode'), true);
+    }
+
+    /**
      * Name of the plugin config holding a field's legacy labels while its payloads are re-keyed.
      *
      * @param int $fieldid
