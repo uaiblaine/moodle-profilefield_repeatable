@@ -40,6 +40,8 @@ All notable changes to this project will be documented in this file.
   tags from all activity names" (`formatstringstriptags`), where `format_string()` returns HTML even with escaping off
   and "R&D" was drawn as "R&amp;D". It is formatted by the new `local\plaintext` helper, held by a test that scans the
   plugin. Nothing changes with the setting on. No database changes (version `2026100503`).
+- **In a dialogue, the table of sets names its error for a screen reader.** Core adds a suffix to the ids it makes there, so the
+  table pointed at an error region that did not exist.
 
 ### Changed
 

@@ -115,6 +115,9 @@ final class widget_html_test extends \advanced_testcase {
         $this->assertFalse($refused['submitted']);
         $this->assertStringContainsString('id="' . $wrapper . '"', $refused['html']);
         $this->assertSame([$wrapper => 'false'], $this->started($refused['javascript']));
+        // The table names the region its error is in: a dialogue adds a suffix to the ids core makes.
+        $this->assertSame(1, preg_match('~aria-describedby="([^"]+)"~', $refused['html'], $described));
+        $this->assertMatchesRegularExpression('~id="' . preg_quote($described[1], '~') . '"[^>]*>[^<]*\\S~', $refused['html']);
 
         // Control: a set is accepted, and nothing is drawn again.
         $value = '{"@@ID#1":{"name":"Ana","role":"Tutor"}}';
