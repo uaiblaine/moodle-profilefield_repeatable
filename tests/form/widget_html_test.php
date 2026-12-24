@@ -17,6 +17,7 @@
 namespace profilefield_repeatable\form;
 
 use core_form\external\dynamic_form;
+use local_repeatable\local\bridge\dictionaries;
 use profilefield_repeatable\dialogue_form;
 
 defined('MOODLE_INTERNAL') || die();
@@ -135,5 +136,56 @@ final class widget_html_test extends \advanced_testcase {
         $this->assertSame(['true'], $started());
         $this->setAdminUser();
         $this->assertSame(['false'], $started());
+    }
+
+    /**
+     * A dialogue names the dictionary codes it opens with, and the ones it comes back with, as the profile form does.
+     *
+     * A dictionary the user may not read stays unnamed there too: its column takes any text, a guessed code included.
+     */
+    public function test_a_dialogue_names_the_codes_it_holds(): void {
+        global $DB;
+
+        if (!dictionaries::lookup_available()) {
+            $this->markTestSkipped('local_dictionaries with api::lookup() is not installed.');
+        }
+        $this->resetAfterTest();
+        /** @var \local_dictionaries_generator $dictionaries */
+        $dictionaries = $this->getDataGenerator()->get_plugin_generator('local_dictionaries');
+        $dictionaries->create_domain(['shortname' => 'langs', 'visibility' => 1]);
+        $dictionaries->create_item(['domain' => 'langs', 'code' => 'pt', 'label' => 'Portuguese']);
+        $dictionaries->create_item(['domain' => 'langs', 'code' => 'es', 'label' => 'Spanish']);
+        $dictionaries->create_domain(['shortname' => 'cities', 'visibility' => 0]);
+        $dictionaries->create_item(['domain' => 'cities', 'code' => '3304557', 'label' => 'Rio']);
+        $fieldid = (int)$this->getDataGenerator()->get_plugin_generator('profilefield_repeatable')->create_field([
+            ['key' => 'note', 'label' => 'Note', 'required' => true],
+            ['key' => 'language', 'label' => 'Language', 'mode' => 'dictionary_open', 'domain' => 'langs'],
+            ['key' => 'city', 'label' => 'City', 'mode' => 'dictionary_open', 'domain' => 'cities'],
+        ], ['shortname' => 'people'])->id;
+        $user = $this->getDataGenerator()->create_user();
+        foreach ([(int)$user->id, (int)get_admin()->id] as $userid) {
+            $DB->insert_record('user_info_data', [
+                'userid' => $userid,
+                'fieldid' => $fieldid,
+                'data' => '{"@@ID#1":{"note":"Fluent","language":"pt","city":"3304557"}}',
+                'dataformat' => 0,
+            ]);
+        }
+        $names = function (array $sent) use ($fieldid): array {
+            $html = dynamic_form::execute(dialogue_form::class, http_build_query($sent + ['fieldid' => $fieldid]))['html'];
+            $this->assertSame(1, preg_match('~<input[^>]*name="profile_field_people"[^>]*>~', $html, $input));
+            $this->assertSame(1, preg_match('~data-labels="([^"]*)"~', $input[0], $matches), 'The names ride on the input');
+            return json_decode(html_entity_decode($matches[1]), true);
+        };
+
+        $this->setUser($user);
+        $this->assertSame(['langs' => ['pt' => 'Portuguese']], $names([]));
+        // Refused, as the note is missing: the names are of the codes sent.
+        $refused = ['profile_field_people' => '{"@@ID#1":{"note":"","language":"es","city":"3304557"}}'];
+        $this->assertSame(['langs' => ['es' => 'Spanish']], $names(dialogue_form::mock_ajax_submit($refused)));
+
+        // Control: the administrator may read both dictionaries.
+        $this->setAdminUser();
+        $this->assertSame(['langs' => ['pt' => 'Portuguese'], 'cities' => ['3304557' => 'Rio']], $names([]));
     }
 }
