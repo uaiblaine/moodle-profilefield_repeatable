@@ -124,6 +124,20 @@ class profile_field_repeatable extends profile_field_base {
     }
 
     /**
+     * Ask for the field on the server.
+     *
+     * Core's rule runs in the browser, on a listener that comes before the one with which the table writes its sets into the
+     * hidden input: it read an empty input and stopped a form that was filled in.
+     *
+     * @param MoodleQuickForm $mform
+     */
+    public function edit_field_set_required($mform) {
+        if ($this->is_marked_required()) {
+            $mform->addRule($this->inputname, get_string('required'), 'required', null, 'server');
+        }
+    }
+
+    /**
      * Whether the field is locked for the current user.
      *
      * A lock holds for somebody logged in. Without anybody the account is being created or logged into (sign-up, first

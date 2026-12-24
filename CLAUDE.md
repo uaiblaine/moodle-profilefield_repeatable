@@ -271,6 +271,8 @@ branch (2026042004 / 2024100700 / 2025100600 / 2026100506). `install.xml` keeps
   `api::can_read()`, so the validator would refuse every code; accepting them there would let anybody probe a dictionary.
 - `is_marked_required()` mirrors the conditions of core's `edit_field_set_required()` and `edit_field_set_locked()`; the raw
   "required" flag would mark the field for an administrator core does not ask.
+- `edit_field_set_required()` adds the rule for the server, never core's `client` one: that listener runs before the table
+  writes its sets into the hidden input.
 
 ### PostgreSQL
 

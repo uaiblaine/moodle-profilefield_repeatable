@@ -13,6 +13,8 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- A form with a required field goes through at the first try, on the user's own profile and at sign-up. The browser asked
+  for the field before the table had handed over its sets, so a filled form was stopped with "Required".
 - The field works on the sign-up form ("Display on signup page") and in the default values of Upload users: its table
   had no row there and "Add new set" did nothing, so nobody could sign up when the field was required. A field with a
   "Dictionary, codes only" column is no longer asked at sign-up, and its definition form refuses the setting: a visitor
