@@ -50,7 +50,8 @@ class profile_field_repeatable extends profile_field_base {
      * is wrapped in a group carrying the field's input name: the group is a visible form row
      * placed under the widget, and a validation error keyed by the input name renders there.
      * The widget points at that error with aria-describedby. The widget itself is the engine's
-     * ({@see \local_repeatable\form\widget}).
+     * ({@see \local_repeatable\form\widget}). Its module is asked for here, because core's sign-up form and
+     * the default values of the user upload never call {@see self::edit_after_data()}.
      *
      * @param moodleform $mform
      */
@@ -66,6 +67,8 @@ class profile_field_repeatable extends profile_field_base {
             false
         );
         $mform->setType($this->inputname, PARAM_RAW_TRIMMED);
+
+        $this->get_widget()->init_js($this->widget_ids(), $this->is_read_only());
     }
 
     /**
@@ -86,10 +89,16 @@ class profile_field_repeatable extends profile_field_base {
     /**
      * Whether the field is locked for the current user.
      *
+     * A lock holds for somebody logged in. Without anybody the account is being created or logged into (sign-up, first
+     * login, on-login updates), and core freezes no field there; the guest may sign up too.
+     *
      * @return bool
      */
     private function is_read_only(): bool {
-        return $this->is_locked() && !has_capability('moodle/user:update', \core\context\system::instance());
+        return $this->is_locked()
+            && isloggedin()
+            && !isguestuser()
+            && !has_capability('moodle/user:update', \core\context\system::instance());
     }
 
     /**
@@ -187,8 +196,6 @@ class profile_field_repeatable extends profile_field_base {
                 }
             }
         }
-
-        $this->get_widget()->init_js($this->widget_ids(), $this->is_read_only());
 
         return true;
     }

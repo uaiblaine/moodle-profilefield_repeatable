@@ -430,4 +430,41 @@ final class pattern_field_test extends \advanced_testcase {
         // The stored value is untouched, and so is what core gives a user who may change the field: the value loaded for editing.
         $this->assertSame(self::CPF_RAW, $this->stored($record, (int)$user->id)['@@ID#1']['cpf']);
     }
+
+    /**
+     * Saving the profile after a mask was changed keeps a value nobody touched, which the new mask would read as another.
+     */
+    public function test_a_value_of_an_earlier_mask_survives_the_save(): void {
+        global $DB;
+
+        $this->require_plugin();
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('profilefield_repeatable');
+        $columns = fn(string $mask): array => [
+            ['key' => 'name', 'label' => 'Name', 'title' => true],
+            ['key' => 'phone', 'label' => 'Phone', 'mode' => 'pattern', 'pattern' => ['preset' => 'custom', 'mask' => $mask]],
+        ];
+        $record = $generator->create_field($columns('0(99) 9999-9999'));
+        $user = $this->getDataGenerator()->create_user();
+        $save = function (array $sets) use ($record, $user): array {
+            $input = 'profile_field_repeatable_test';
+            $usernew = (object)['id' => (int)$user->id, $input => $this->payload($sets)];
+            $this->assertSame([], profile_validation($usernew, []));
+            profile_save_data($usernew);
+            return $this->stored($record, (int)$user->id)['@@ID#1'];
+        };
+        $earlier = '0(62) 4502-2464';
+        $this->assertSame($earlier, $save([['name' => 'A', 'phone' => $earlier]])['phone']);
+
+        $DB->set_field('user_info_field', 'param1', $generator->schema_json($columns('(99) 99999-9999')), ['id' => $record->id]);
+        $loaded = (object)['id' => (int)$user->id];
+        profile_load_data($loaded);
+        $set = json_decode($loaded->profile_field_repeatable_test, true)['@@ID#1'];
+        $this->assertSame($earlier, $set['phone']);
+        $this->assertSame(['name' => 'B', 'phone' => $earlier], $save([['name' => 'B'] + $set]));
+
+        // Control: a value typed now takes the new mask.
+        $this->assertSame('(62) 94502-2464', $save([['name' => 'B', 'phone' => '62945022464']])['phone']);
+    }
 }

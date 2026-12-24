@@ -257,6 +257,8 @@ branch (2026042004 / 2024100700 / 2025100600 / 2026100506). `install.xml` keeps
 
 - A locked field gets `editing_value()` as its constant after `parent::edit_after_data()`: core sets the raw stored text there,
   and a constant wins over the value `edit_load_user_data()` loaded.
+- The widget's module is asked for in `edit_field_add()`: core's sign-up form and the default values of Upload users never call
+  `edit_after_data()`. `is_read_only()` locks only somebody logged in and not the guest, because core freezes nothing at sign-up or login.
 - `is_marked_required()` mirrors the conditions of core's `edit_field_set_required()` and `edit_field_set_locked()`; the raw
   "required" flag would mark the field for an administrator core does not ask.
 
